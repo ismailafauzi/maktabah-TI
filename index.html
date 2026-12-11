@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perpustakaan Pondok Pesantren Tunas Ilmu Purbalingga</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons & Supabase JS v2 via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Scrollbar halus */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Latar Belakang Hero Bernuansa Hijau Zamrud & Emas */
+        .hero-emerald {
+            background: linear-gradient(135deg, #022c22 0%, #064e3b 48%, #047857 100%);
+        }
+
+        .hero-pattern {
+            background-image:
+                radial-gradient(at 15% 15%, rgba(245, 158, 11, 0.22) 0px, transparent 45%),
+                radial-gradient(at 85% 80%, rgba(16, 185, 129, 0.28) 0px, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23fbbf24' fill-opacity='0.06'%3E%3Cpath d='M36 6l9 14 16 9-16 9-9 14-9-14-16-9 16-9 9-14zm0 11l-5.2 8.2L21.5 30l9.3 4.8L36 43l5.2-8.2 9.3-4.8-9.3-4.8L36 17z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.24s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900 min-h-screen flex flex-col">
+
+    <!-- ==================== NAVBAR ATAS ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
+                <!-- Brand & Logo -->
+                <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="switchTab('beranda')">
+                    <div class="relative h-11 sm:h-12 w-11 sm:w-12 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center overflow-hidden shadow-xs">
+                        <img src="image_be06a2.png" alt="Logo Pondok Pesantren Tunas Ilmu Purbalingga"
+                             class="brand-logo-img h-full w-full object-contain p-1"
+                             onerror="handleLogoLoadError(this)">
+                        <div class="brand-logo-fallback hidden w-full h-full bg-gradient-to-br from-emerald-700 to-emerald-900 flex items-center justify-center text-amber-300">
+                            <span class="font-display font-extrabold text-sm tracking-tight">TI</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-slate-900 text-sm sm:text-base block leading-tight">Perpustakaan</span>
+                        <span class="text-xs font-semibold text-emerald-700 block">PP Tunas Ilmu Purbalingga</span>
+                    </div>
+                </div>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden md:flex items-center gap-1" aria-label="Navigasi Utama">
+                    <button type="button" onclick="switchTab('beranda')" data-tab="beranda" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-emerald-50 text-emerald-800">
+                        Beranda
+                    </button>
+                    <button type="button" onclick="switchTab('bukutamu')" data-tab="bukutamu" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all">
+                        Buku Tamu
+                    </button>
+                    <button type="button" onclick="switchTab('katalog')" data-tab="katalog" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all">
+                        Katalog Buku
+                    </button>
+                    <button type="button" onclick="switchTab('santri')" data-tab="santri" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all">
+                        Data Santri
+                    </button>
+                </nav>
+
+                <!-- Indikator DB + Tombol Check-In + Menu Mobile -->
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openSqlModal()" id="db-status-badge" title="Klik untuk melihat status & skrip SQL Supabase"
+                            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100/70 transition-colors">
+                        <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        <span id="db-status-text">Menghubungkan...</span>
+                    </button>
+
+                    <button type="button" onclick="switchTab('bukutamu'); setTimeout(() => { const el = document.getElementById('visitor-name'); if(el) el.focus(); }, 120);"
+                            class="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 sm:px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm shadow-emerald-700/20 transition-all">
+                        <i data-lucide="user-check" class="w-4 h-4 text-amber-300"></i>
+                        <span>Check-In</span>
+                    </button>
+
+                    <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100" aria-label="Buka Menu Navigasi">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-1 shadow-lg">
+            <div class="px-3 py-2 mb-1.5 rounded-xl bg-slate-50 flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-medium">Status Database:</span>
+                <button type="button" onclick="toggleMobileMenu(); openSqlModal();" id="mobile-db-status" class="font-semibold text-amber-700 underline">Menghubungkan...</button>
+            </div>
+            <button type="button" onclick="switchTab('beranda')" data-tab="beranda" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-800">Beranda & Statistik</button>
+            <button type="button" onclick="switchTab('bukutamu')" data-tab="bukutamu" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50">Buku Tamu & Check-In</button>
+            <button type="button" onclick="switchTab('katalog')" data-tab="katalog" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50">Katalog Buku & Kitab</button>
+            <button type="button" onclick="switchTab('santri')" data-tab="santri" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50">Data Santri</button>
+        </div>
+    </header>
+
+    <!-- Banner Info Mode Cadangan Lokal (muncul otomatis jika tabel Supabase belum ada / offline) -->
+    <div id="fallback-notice" class="hidden bg-amber-50 border-b border-amber-200 text-amber-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span id="fallback-notice-text">Mode cadangan lokal aktif. Jalankan skrip SQL di Supabase agar data tersimpan ke cloud secara realtime.</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+                <button type="button" onclick="openSqlModal()" class="font-bold text-emerald-800 hover:underline">Lihat Skrip SQL</button>
+                <button type="button" onclick="refreshAllFromSupabase(true)" class="font-bold text-amber-800 hover:underline">Coba Lagi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-1">
+
+        <!-- ==================== TAB 1: BERANDA & STATISTIK ==================== -->
+        <section id="tab-beranda" class="tab-content fade-in">
+            <!-- Hero Section dengan Ilustrasi SVG Perpustakaan Pesantren -->
+            <div class="hero-emerald text-white relative overflow-hidden">
+                <div class="hero-pattern absolute inset-0 pointer-events-none"></div>
+
+                <!-- Artwork SVG Latar Arsitektur & Rak Kitab Pesantren -->
+                <svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice"
+                     class="absolute inset-0 w-full h-full opacity-25 pointer-events-none select-none"
+                     aria-hidden="true">
+                    <!-- Cahaya hangat di tengah -->
+                    <defs>
+                        <radialGradient id="warmGlow" cx="72%" cy="38%" r="48%">
+                            <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.45" />
+                            <stop offset="60%" stop-color="#10b981" stop-opacity="0.12" />
+                            <stop offset="100%" stop-color="#022c22" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+                    <rect width="1440" height="420" fill="url(#warmGlow)" />
+
+                    <!-- Siluet Kubah & Menara Pesantren di Latar Belakang -->
+                    <path d="M980 265 Q1065 135 1150 265 Z" fill="#047857" opacity="0.65" />
+                    <rect x="970" y="265" width="190" height="155" fill="#064e3b" opacity="0.55" />
+                    <path d="M1065 135 L1065 108 M1056 120 L1074 120" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity="0.8" />
+                    <rect x="1185" y="155" width="24" height="265" rx="4" fill="#065f46" opacity="0.6" />
+                    <path d="M1182 155 Q1197 115 1212 155 Z" fill="#fbbf24" opacity="0.45" />
+
+                    <!-- Baris Rak Kitab di Sisi Kanan -->
+                    <g transform="translate(760, 110)" opacity="0.75">
+                        <rect x="0" y="0" width="195" height="245" rx="10" fill="#022c22" stroke="#34d399" stroke-opacity="0.35" stroke-width="2" />
+                        <line x1="0" y1="62" x2="195" y2="62" stroke="#6ee7b7" stroke-opacity="0.3" stroke-width="4" />
+                        <line x1="0" y1="124" x2="195" y2="124" stroke="#6ee7b7" stroke-opacity="0.3" stroke-width="4" />
+                        <line x1="0" y1="186" x2="195" y2="186" stroke="#6ee7b7" stroke-opacity="0.3" stroke-width="4" />
+                        <!-- Kitab Rak 1 -->
+                        <rect x="14" y="14" width="16" height="44" rx="2" fill="#f59e0b" />
+                        <rect x="34" y="18" width="14" height="40" rx="2" fill="#10b981" />
+                        <rect x="52" y="12" width="18" height="46" rx="2" fill="#fef3c7" />
+                        <rect x="74" y="16" width="15" height="42" rx="2" fill="#d97706" />
+                        <rect x="93" y="19" width="14" height="39" rx="2" fill="#34d399" />
+                        <rect x="111" y="13" width="17" height="45" rx="2" fill="#fde68a" />
+                        <rect x="132" y="17" width="15" height="41" rx="2" fill="#059669" />
+                        <!-- Kitab Rak 2 -->
+                        <rect x="14" y="74" width="18" height="46" rx="2" fill="#fef3c7" />
+                        <rect x="36" y="78" width="15" height="42" rx="2" fill="#fbbf24" />
+                        <rect x="55" y="72" width="16" height="48" rx="2" fill="#10b981" />
+                        <rect x="75" y="77" width="17" height="43" rx="2" fill="#d97706" />
+                        <rect x="96" y="75" width="14" height="45" rx="2" fill="#a7f3d0" />
+                        <rect x="114" y="79" width="18" height="41" rx="2" fill="#f59e0b" />
+                        <!-- Kitab Rak 3 -->
+                        <rect x="14" y="136" width="15" height="46" rx="2" fill="#34d399" />
+                        <rect x="33" y="140" width="17" height="42" rx="2" fill="#fde68a" />
+                        <rect x="54" y="134" width="16" height="48" rx="2" fill="#f59e0b" />
+                        <rect x="74" y="138" width="14" height="44" rx="2" fill="#059669" />
+                        <rect x="92" y="135" width="18" height="47" rx="2" fill="#fef3c7" />
+                    </g>
+                </svg>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 relative z-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <!-- Kolom Teks Sambutan -->
+                        <div class="lg:col-span-7 space-y-5">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/75 border border-amber-400/35 text-amber-300 text-xs font-semibold tracking-wide uppercase">
+                                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                                <span>Pusat Literasi & Khazanah Keilmuan Islam</span>
+                            </div>
+                            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+                                Perpustakaan Pondok Pesantren <span class="text-amber-300">Tunas Ilmu</span> Purbalingga
+                            </h1>
+                            <p class="text-emerald-100/95 text-base sm:text-lg max-w-2xl leading-relaxed">
+                                Portal kunjungan perpustakaan, katalog kitab & buku, serta data santri Pondok Pesantren Tunas Ilmu Purbalingga. Catat kehadiran harian secara cepat dan pantau statistik kunjungan secara real-time.
+                            </p>
+                            <div class="pt-2 flex flex-wrap items-center gap-3">
+                                <button type="button" onclick="switchTab('bukutamu')" class="inline-flex items-center gap-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-3.5 rounded-xl shadow-lg shadow-amber-500/25 transition-all">
+                                    <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                                    <span>Isi Buku Tamu / Check-In</span>
+                                </button>
+                                <button type="button" onclick="switchTab('katalog')" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-6 py-3.5 rounded-xl backdrop-blur-xs transition-all">
+                                    <i data-lucide="library" class="w-5 h-5"></i>
+                                    <span>Jelajahi Katalog</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Kartu Identitas Logo & Pratinjau Logo Lokal -->
+                        <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                            <div class="glass-card p-6 sm:p-7 rounded-3xl shadow-2xl border border-amber-200/70 max-w-md w-full text-slate-800 space-y-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="h-20 w-20 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                                        <img src="image_be06a2.png" alt="Logo Pondok Pesantren Tunas Ilmu"
+                                             class="brand-logo-img h-full w-full object-contain p-1.5"
+                                             onerror="handleLogoLoadError(this)">
+                                        <div class="brand-logo-fallback hidden w-full h-full bg-gradient-to-br from-emerald-800 to-emerald-950 flex flex-col items-center justify-center text-amber-300">
+                                            <span class="font-display font-extrabold text-xl leading-none">TI</span>
+                                            <span class="text-[9px] font-bold tracking-wider uppercase mt-0.5 text-emerald-200">Purbalingga</span>
+                                        </div>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">Identitas Lembaga</span>
+                                        <h2 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-snug truncate">PP Tunas Ilmu</h2>
+                                        <p class="text-xs text-slate-600 mt-0.5">Kabupaten Purbalingga • Jawa Tengah</p>
+                                        <p id="hero-date-display" class="text-xs font-medium text-amber-700 mt-1"></p>
+                                    </div>
+                                </div>
+
+                                <!-- Ilustrasi Mini Rak & Buku Terbuka -->
+                                <div class="rounded-2xl bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 px-4 py-3 text-white flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="p-2 rounded-xl bg-amber-400/20 text-amber-300">
+                                            <i data-lucide="clock-4" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-[11px] text-emerald-200 font-medium">Layanan Ruang Baca</p>
+                                            <p class="text-xs sm:text-sm font-bold text-white">07.30 – 21.00 WIB</p>
+                                        </div>
+                                    </div>
+                                    <label for="custom-logo-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-amber-200 transition-colors shrink-0" title="Pratinjau gambar logo lokal dari perangkat Anda">
+                                        <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                                        <span>Ganti Logo</span>
+                                    </label>
+                                    <input type="file" id="custom-logo-input" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(event)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistik Utama & Ringkasan Kunjungan -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-12 space-y-8">
+                <!-- 4 Kartu Statistik -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Pengunjung Hari Ini -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-md hover:shadow-lg transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengunjung Hari Ini</span>
+                            <div class="p-2.5 bg-emerald-50 text-emerald-700 rounded-xl">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <p id="stat-today-visitors" class="text-3xl font-extrabold text-emerald-700 mt-3">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Total check-in hari ini</p>
+                    </div>
+
+                    <!-- Pengunjung Bulan Ini -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-md hover:shadow-lg transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengunjung Bulan Ini</span>
+                            <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
+                                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <p id="stat-month-visitors" class="text-3xl font-extrabold text-slate-900 mt-3">0</p>
+                        <p id="stat-month-label" class="text-xs text-slate-500 mt-1">Akumulasi bulan berjalan</p>
+                    </div>
+
+                    <!-- Total Koleksi Buku -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-md hover:shadow-lg transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Koleksi Buku & Kitab</span>
+                            <div class="p-2.5 bg-teal-50 text-teal-700 rounded-xl">
+                                <i data-lucide="book-open" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <p id="stat-total-books" class="text-3xl font-extrabold text-slate-900 mt-3">0</p>
+                        <p id="stat-book-titles" class="text-xs text-slate-500 mt-1">0 eksemplar tercatat</p>
+                    </div>
+
+                    <!-- Santri Terdaftar -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-md hover:shadow-lg transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Santri Terdaftar</span>
+                            <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+                                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <p id="stat-total-members" class="text-3xl font-extrabold text-slate-900 mt-3">0</p>
+                        <p id="stat-active-members" class="text-xs text-slate-500 mt-1">0 santri aktif</p>
+                    </div>
+                </div>
+
+                <!-- Grid Ringkasan: Tren Keperluan & Log Kunjungan Terbaru -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Distribusi Keperluan & Jam Ramai -->
+                    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="font-display font-bold text-slate-900">Keperluan Kunjungan</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Ringkasan aktivitas pengunjung tercatat</p>
+                            </div>
+                            <div id="purpose-breakdown" class="space-y-3"></div>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100 space-y-2 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500">Jam Paling Ramai:</span>
+                                <span id="peak-hour-display" class="font-mono font-bold text-amber-700">-</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500">Kunjungan Terakhir:</span>
+                                <span id="last-visit-time" class="font-mono font-bold text-emerald-700">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Kunjungan Terbaru -->
+                    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-slate-900">Kunjungan Terbaru</h3>
+                                <p class="text-xs text-slate-500">5 kehadiran terakhir yang tercatat</p>
+                            </div>
+                            <button type="button" onclick="switchTab('bukutamu')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1">
+                                <span>Kelola Buku Tamu</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-100">
+                                        <th class="px-6 py-3.5 font-semibold">Nama Pengunjung</th>
+                                        <th class="px-6 py-3.5 font-semibold">Keperluan</th>
+                                        <th class="px-6 py-3.5 font-semibold">Tanggal</th>
+                                        <th class="px-6 py-3.5 font-semibold">Jam Masuk</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="beranda-recent-visitors" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: BUKU TAMU & CHECK-IN PENGUNJUNG ==================== -->
+        <section id="tab-bukutamu" class="tab-content hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-slate-900">Buku Tamu & Pencatatan Pengunjung</h2>
+                    <p class="text-sm text-slate-500 mt-1">Catat check-in santri atau tamu umum perpustakaan secara langsung.</p>
+                </div>
+                <button type="button" id="quick-counter-btn" onclick="handleQuickCounter()"
+                        class="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-3 rounded-xl shadow-sm transition-all">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span>+1 Pengunjung Umum</span>
+                </button>
+            </div>
+
+            <!-- Form Check-In Cepat -->
+            <div class="bg-white p-6 rounded-2xl border border-emerald-200/80 shadow-sm">
+                <h3 class="font-display font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <i data-lucide="user-check" class="w-5 h-5 text-emerald-700"></i>
+                    <span>Form Check-In Pengunjung</span>
+                </h3>
+                <form id="visitor-form" onsubmit="handleCheckIn(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <div>
+                        <label for="visitor-type" class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Pengunjung</label>
+                        <select id="visitor-type" onchange="handleVisitorTypeChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600">
+                            <option value="Santri">Santri / Asatidz</option>
+                            <option value="Tamu Umum">Tamu Umum</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="visitor-name" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pengunjung / NIS *</label>
+                        <input type="text" id="visitor-name" list="santri-datalist" required
+                               placeholder="Pilih santri dari daftar atau ketik nama lengkap..."
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600">
+                        <datalist id="santri-datalist"></datalist>
+                    </div>
+                    <div>
+                        <label for="visitor-purpose" class="block text-xs font-semibold text-slate-700 mb-1.5">Keperluan *</label>
+                        <select id="visitor-purpose" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600">
+                            <option value="Membaca Kitab">Membaca Kitab</option>
+                            <option value="Belajar Mandiri">Belajar Mandiri</option>
+                            <option value="Diskusi">Diskusi</option>
+                            <option value="Mengerjakan Tugas">Mengerjakan Tugas</option>
+                            <option value="Kunjungan / Silaturahmi">Kunjungan / Silaturahmi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button type="submit" id="checkin-submit-btn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            <span>Simpan Check-In</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Log Kunjungan dengan Pencarian & Filter Tanggal -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-display font-bold text-slate-900">Log Kunjungan</h3>
+                        <p id="visitor-log-count" class="text-xs text-slate-500">Menampilkan riwayat kunjungan</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                            <input type="text" id="visitor-search" oninput="renderVisitors()" placeholder="Cari nama atau keperluan..."
+                                   class="px-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-emerald-600 w-48 sm:w-56">
+                        </div>
+                        <input type="date" id="visitor-date-filter" onchange="renderVisitors()" aria-label="Filter Tanggal Kunjungan"
+                               class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-emerald-600">
+                        <button type="button" onclick="resetVisitorFilters()" class="text-xs text-emerald-700 hover:underline font-semibold px-2">Reset</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-100">
+                                <th class="px-6 py-3.5 font-semibold">Nama Pengunjung</th>
+                                <th class="px-6 py-3.5 font-semibold">Keperluan</th>
+                                <th class="px-6 py-3.5 font-semibold">Tanggal</th>
+                                <th class="px-6 py-3.5 font-semibold">Jam Masuk</th>
+                                <th class="px-6 py-3.5 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="visitors-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: KATALOG BUKU ==================== -->
+        <section id="tab-katalog" class="tab-content hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-slate-900">Katalog Buku & Kitab</h2>
+                    <p class="text-sm text-slate-500 mt-1">Kelola koleksi kitab kuning, literatur Islam, dan buku referensi pesantren.</p>
+                </div>
+                <button type="button" onclick="openBookModal()" class="inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tambah Buku</span>
+                </button>
+            </div>
+
+            <!-- Pencarian & Filter Kategori -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="book-search" oninput="renderBooks()" placeholder="Cari judul buku/kitab, penulis, atau kode rak..."
+                           class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600">
+                </div>
+                <select id="book-category-filter" onchange="renderBooks()" aria-label="Filter Kategori Buku"
+                        class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 sm:w-56">
+                    <option value="">Semua Kategori</option>
+                    <option value="Kitab Kuning">Kitab Kuning</option>
+                    <option value="Tafsir & Hadits">Tafsir & Hadits</option>
+                    <option value="Fikih">Fikih</option>
+                    <option value="Sejarah Islam">Sejarah Islam</option>
+                    <option value="Teknologi">Teknologi</option>
+                    <option value="Umum">Umum</option>
+                </select>
+            </div>
+
+            <!-- Tabel Katalog -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-100">
+                                <th class="px-6 py-3.5 font-semibold">Judul & Penulis</th>
+                                <th class="px-6 py-3.5 font-semibold">Kategori</th>
+                                <th class="px-6 py-3.5 font-semibold">Kode Rak</th>
+                                <th class="px-6 py-3.5 font-semibold">Eksemplar</th>
+                                <th class="px-6 py-3.5 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="books-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: DATA SANTRI ==================== -->
+        <section id="tab-santri" class="tab-content hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-slate-900">Data Santri</h2>
+                    <p class="text-sm text-slate-500 mt-1">Kelola data santri terdaftar untuk mempermudah check-in buku tamu.</p>
+                </div>
+                <button type="button" onclick="openMemberModal()" class="inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>Tambah Santri</span>
+                </button>
+            </div>
+
+            <!-- Pencarian Santri -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="member-search" oninput="renderMembers()" placeholder="Cari NIS, nama santri, kelas/marhalah, atau asrama..."
+                           class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600">
+                </div>
+            </div>
+
+            <!-- Tabel Santri -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-100">
+                                <th class="px-6 py-3.5 font-semibold">NIS</th>
+                                <th class="px-6 py-3.5 font-semibold">Nama Santri</th>
+                                <th class="px-6 py-3.5 font-semibold">Kelas & Asrama</th>
+                                <th class="px-6 py-3.5 font-semibold">Status</th>
+                                <th class="px-6 py-3.5 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="members-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>&copy; 2026 Perpustakaan Pondok Pesantren Tunas Ilmu Purbalingga.</p>
+            <div class="flex flex-wrap items-center gap-4">
+                <button type="button" onclick="seedSampleData()" class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-semibold transition-colors">
+                    <i data-lucide="database-zap" class="w-3.5 h-3.5"></i>
+                    <span>Isi Data Contoh</span>
+                </button>
+                <button type="button" onclick="confirmResetAllData()" class="inline-flex items-center gap-1.5 text-slate-600 hover:text-rose-600 font-medium transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Reset Data</span>
+                </button>
+                <button type="button" onclick="openSqlModal()" class="inline-flex items-center gap-1.5 text-amber-700 hover:text-amber-800 font-semibold transition-colors">
+                    <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+                    <span>SQL Supabase</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL TAMBAH/EDIT BUKU ==================== -->
+    <div id="book-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="book-modal-title" class="font-display font-bold text-lg text-slate-900">Tambah Buku Baru</h3>
+                <button type="button" onclick="closeBookModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="book-form" onsubmit="handleSaveBook(event)" class="p-6 space-y-4">
+                <input type="hidden" id="book-id">
+                <div>
+                    <label for="book-title" class="block text-xs font-semibold text-slate-700 mb-1.5">Judul Buku / Kitab *</label>
+                    <input type="text" id="book-title" required placeholder="Contoh: Riyadush Shalihin"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="book-author" class="block text-xs font-semibold text-slate-700 mb-1.5">Penulis / Muallif *</label>
+                        <input type="text" id="book-author" required placeholder="Contoh: Imam An-Nawawi"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label for="book-category" class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori *</label>
+                        <select id="book-category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+                            <option value="Kitab Kuning">Kitab Kuning</option>
+                            <option value="Tafsir & Hadits">Tafsir & Hadits</option>
+                            <option value="Fikih">Fikih</option>
+                            <option value="Sejarah Islam">Sejarah Islam</option>
+                            <option value="Teknologi">Teknologi</option>
+                            <option value="Umum">Umum</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="book-rack" class="block text-xs font-semibold text-slate-700 mb-1.5">Kode Rak *</label>
+                        <input type="text" id="book-rack" required placeholder="Contoh: RAK-A1"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label for="book-stock" class="block text-xs font-semibold text-slate-700 mb-1.5">Jumlah Eksemplar *</label>
+                        <input type="number" id="book-stock" required min="0" placeholder="5"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+                    </div>
+                </div>
+                <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeBookModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TAMBAH/EDIT SANTRI ==================== -->
+    <div id="member-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="member-modal-title" class="font-display font-bold text-lg text-slate-900">Tambah Santri Baru</h3>
+                <button type="button" onclick="closeMemberModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="member-form" onsubmit="handleSaveMember(event)" class="p-6 space-y-4">
+                <input type="hidden" id="member-id">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="member-code" class="block text-xs font-semibold text-slate-700 mb-1.5">NIS *</label>
+                        <input type="text" id="member-code" required placeholder="SNT-001"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="member-name" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap *</label>
+                        <input type="text" id="member-name" required placeholder="Contoh: Ahmad Fauzan"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="member-class" class="block text-xs font-semibold text-slate-700 mb-1.5">Kelas / Marhalah *</label>
+                        <input type="text" id="member-class" required placeholder="Contoh: Aliyah XI"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label for="member-dorm" class="block text-xs font-semibold text-slate-700 mb-1.5">Asrama / Komplek</label>
+                        <input type="text" id="member-dorm" placeholder="Contoh: Al-Falah"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+                    </div>
+                </div>
+                <div>
+                    <label for="member-status" class="block text-xs font-semibold text-slate-700 mb-1.5">Status Santri</label>
+                    <select id="member-status" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+                        <option value="Aktif">Aktif</option>
+                        <option value="Nonaktif">Nonaktif</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeMemberModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 fade-in">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="p-2.5 bg-rose-50 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="confirm-title" class="font-display font-bold text-lg text-slate-900">Konfirmasi</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-6">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+            <div class="flex items-center justify-end gap-3">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                <button type="button" id="confirm-action-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL SKRIP SQL SUPABASE ==================== -->
+    <div id="sql-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-slate-900">Skrip SQL Database Supabase</h3>
+                    <p class="text-xs text-slate-500">Salin dan jalankan di SQL Editor Supabase jika tabel belum dibuat.</p>
+                </div>
+                <button type="button" onclick="closeSqlModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <pre id="sql-code-block" class="bg-slate-900 text-emerald-100 p-4 rounded-xl text-xs overflow-x-auto max-h-72 leading-relaxed font-mono">create table if not exists public.books (
+  id uuid default gen_random_uuid() primary key,
+  title text not null,
+  author text not null,
+  category text not null default 'Kitab Kuning',
+  rack text not null default 'RAK-A1',
+  stock integer not null default 1 check (stock >= 0),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.students (
+  id uuid default gen_random_uuid() primary key,
+  code text not null unique,
+  name text not null,
+  class_name text not null,
+  dormitory text default '-',
+  status text not null default 'Aktif' check (status in ('Aktif', 'Nonaktif')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.visitors (
+  id uuid default gen_random_uuid() primary key,
+  visitor_name text not null,
+  purpose text not null default 'Membaca Kitab',
+  visit_date date not null default current_date,
+  visit_time text not null default to_char(now() at time zone 'Asia/Jakarta', 'HH24:MI'),
+  visited_at timestamptz not null default now()
+);
+
+alter table public.books enable row level security;
+alter table public.students enable row level security;
+alter table public.visitors enable row level security;
+
+create policy "Public access books" on public.books for all to anon, authenticated using (true) with check (true);
+create policy "Public access students" on public.students for all to anon, authenticated using (true) with check (true);
+create policy "Public access visitors" on public.visitors for all to anon, authenticated using (true) with check (true);
+
+alter publication supabase_realtime add table public.visitors;</pre>
+                <div class="flex items-center justify-end gap-3">
+                    <button type="button" onclick="copySqlScript()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Salin Skrip SQL</span>
+                    </button>
+                    <button type="button" onclick="closeSqlModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+    <!-- ==================== JAVASCRIPT & SUPABASE ==================== -->
+    <script>
+        // --- 1. KONFIGURASI SUPABASE ---
+        const SUPABASE_URL = "https://ijipnnhgbzwatdzbdlek.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
+
+        const LOCAL_STORAGE_KEY = "ppti_purbalingga_perpustakaan_v1";
+        let supabaseClient = null;
+        let isLocalFallback = false;
+        let isBusy = false;
+        let pendingConfirmCallback = null;
+
+        try {
+            if (window.supabase && typeof window.supabase.createClient === "function") {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            }
+        } catch (e) {
+            console.error("Gagal inisialisasi Supabase client:", e);
+        }
+
+        // --- 2. DATA CONTOH AWAL ---
+        const SAMPLE_BOOKS = [
+            { id: "b-1", title: "Riyadush Shalihin", author: "Imam An-Nawawi", category: "Tafsir & Hadits", rack: "RAK-A1", stock: 12 },
+            { id: "b-2", title: "Fathul Qarib Al-Mujib", author: "Syaikh Muhammad bin Qasim", category: "Fikih", rack: "RAK-B2", stock: 15 },
+            { id: "b-3", title: "Tafsir Ibnu Katsir (Ringkasan)", author: "Imam Ibnu Katsir", category: "Tafsir & Hadits", rack: "RAK-A2", stock: 6 },
+            { id: "b-4", title: "Al-Hikam", author: "Ibnu Athaillah As-Sakandari", category: "Kitab Kuning", rack: "RAK-C1", stock: 8 },
+            { id: "b-5", title: "Sirah Nabawiyah", author: "Syaikh Shafiyyurrahman Al-Mubarakfuri", category: "Sejarah Islam", rack: "RAK-D1", stock: 7 },
+            { id: "b-6", title: "Pengantar Literasi Digital", author: "Tim Perpustakaan Tunas Ilmu", category: "Teknologi", rack: "RAK-E3", stock: 5 }
+        ];
+
+        const SAMPLE_MEMBERS = [
+            { id: "s-1", code: "SNT-001", name: "Ahmad Fauzan", class_name: "Aliyah XII", dormitory: "Darul Ilmi", status: "Aktif" },
+            { id: "s-2", code: "SNT-002", name: "Muhammad Rizqi", class_name: "Aliyah XI", dormitory: "Darul Ilmi", status: "Aktif" },
+            { id: "s-3", code: "SNT-003", name: "Aisyah Nurul", class_name: "Tsanawiyah IX", dormitory: "Al-Huda", status: "Aktif" },
+            { id: "s-4", code: "SNT-004", name: "Zaidan Hakim", class_name: "Aliyah X", dormitory: "Al-Falah", status: "Aktif" }
+        ];
+
+        function buildSampleVisitors() {
+            const today = getTodayStr();
+            return [
+                { id: "v-1", visitor_name: "Ahmad Fauzan (SNT-001)", purpose: "Membaca Kitab", visit_date: today, visit_time: "08:10", visited_at: new Date().toISOString() },
+                { id: "v-2", visitor_name: "Muhammad Rizqi (SNT-002)", purpose: "Diskusi", visit_date: today, visit_time: "09:00", visited_at: new Date().toISOString() },
+                { id: "v-3", visitor_name: "Aisyah Nurul (SNT-003)", purpose: "Belajar Mandiri", visit_date: today, visit_time: "09:15", visited_at: new Date().toISOString() }
+            ];
+        }
+
+        // --- 3. STATE APLIKASI ---
+        let books = [];
+        let members = [];
+        let visitors = [];
+
+        // --- 4. PENYIMPANAN CADANGAN LOKAL (LOCALSTORAGE) ---
+        function saveLocalCache() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+                    books,
+                    members,
+                    visitors
+                }));
+            } catch (err) {
+                console.warn("Gagal menyimpan cache lokal:", err);
+            }
+        }
+
+        function loadLocalCache(useDefaultsIfEmpty = true) {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    books = Array.isArray(parsed.books) ? parsed.books : [];
+                    members = Array.isArray(parsed.members) ? parsed.members : [];
+                    visitors = Array.isArray(parsed.visitors) ? parsed.visitors : [];
+                    return;
+                }
+            } catch (err) {
+                console.warn("Gagal membaca cache lokal:", err);
+            }
+
+            if (useDefaultsIfEmpty) {
+                books = JSON.parse(JSON.stringify(SAMPLE_BOOKS));
+                members = JSON.parse(JSON.stringify(SAMPLE_MEMBERS));
+                visitors = buildSampleVisitors();
+                saveLocalCache();
+            } else {
+                books = [];
+                members = [];
+                visitors = [];
+            }
+        }
+
+        // --- 5. HELPER WAKTU, LOGO & UI ---
+        function getTodayStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, "0");
+            const d = String(now.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
+
+        function getCurrentTimeStr() {
+            return new Date().toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+            });
+        }
+
+        function formatDateIndo(dateStr) {
+            if (!dateStr) return "-";
+            const clean = String(dateStr).slice(0, 10);
+            const parts = clean.split("-");
+            if (parts.length !== 3) return dateStr;
+            const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            if (Number.isNaN(dt.getTime())) return dateStr;
+            return dt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+        }
+
+        function handleLogoLoadError(imgEl) {
+            if (!imgEl || !imgEl.parentElement) return;
+            imgEl.classList.add("hidden");
+            const fallback = imgEl.parentElement.querySelector(".brand-logo-fallback");
+            if (fallback) fallback.classList.remove("hidden");
+        }
+
+        function handleCustomLogoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const objectUrl = URL.createObjectURL(file);
+            document.querySelectorAll(".brand-logo-img").forEach(img => {
+                img.src = objectUrl;
+                img.classList.remove("hidden");
+                const fallback = img.parentElement && img.parentElement.querySelector(".brand-logo-fallback");
+                if (fallback) fallback.classList.add("hidden");
+            });
+            showToast(`Logo pratinjau "${file.name}" berhasil diterapkan.`);
+        }
+
+        function setDbBadge(mode, text) {
+            const dot = document.getElementById("db-status-dot");
+            const label = document.getElementById("db-status-text");
+            const badge = document.getElementById("db-status-badge");
+            const mobileStatus = document.getElementById("mobile-db-status");
+            const notice = document.getElementById("fallback-notice");
+            const noticeText = document.getElementById("fallback-notice-text");
+
+            if (label) label.textContent = text;
+            if (mobileStatus) mobileStatus.textContent = text;
+
+            if (mode === "connected") {
+                isLocalFallback = false;
+                if (badge) badge.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100/70 transition-colors";
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                if (mobileStatus) mobileStatus.className = "font-semibold text-emerald-700 underline";
+                if (notice) notice.classList.add("hidden");
+            } else if (mode === "fallback") {
+                isLocalFallback = true;
+                if (badge) badge.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100/70 transition-colors";
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500";
+                if (mobileStatus) mobileStatus.className = "font-semibold text-amber-700 underline";
+                if (notice) {
+                    if (noticeText) {
+                        noticeText.textContent = "Mode cadangan lokal aktif (Supabase belum terhubung atau tabel SQL belum dibuat). Perubahan tetap aman di browser.";
+                    }
+                    notice.classList.remove("hidden");
+                }
+            } else {
+                if (badge) badge.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200";
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById("mobile-menu");
+            if (menu) menu.classList.toggle("hidden");
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-content").forEach(sec => sec.classList.add("hidden"));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove("hidden");
+
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = "nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-emerald-50 text-emerald-800";
+                } else {
+                    btn.className = "nav-btn px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all";
+                }
+            });
+
+            document.querySelectorAll(".mobile-nav-btn").forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = "mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-800";
+                } else {
+                    btn.className = "mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50";
+                }
+            });
+
+            const mobileMenu = document.getElementById("mobile-menu");
+            if (mobileMenu) mobileMenu.classList.add("hidden");
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            renderAll();
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+
+            const toast = document.createElement("div");
+            const isErr = type === "error";
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium fade-in ${
+                isErr ? "bg-rose-600 text-white border-rose-700" : "bg-emerald-950 text-white border-emerald-800"
+            }`;
+            toast.innerHTML = `
+                <i data-lucide="${isErr ? "alert-circle" : "check-circle-2"}" class="w-5 h-5 ${isErr ? "text-white" : "text-amber-300"} shrink-0"></i>
+                <span>${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.25s ease";
+                setTimeout(() => toast.remove(), 260);
+            }, 3200);
+        }
+
+        // --- 6. SINKRONISASI SUPABASE + FALLBACK LOKAL ---
+        async function refreshAllFromSupabase(showFeedback = false) {
+            setDbBadge("syncing", "Menghubungkan...");
+
+            if (!supabaseClient) {
+                loadLocalCache(true);
+                setDbBadge("fallback", "Mode Cadangan Lokal");
+                renderAll();
+                if (showFeedback) showToast("Menggunakan penyimpanan cadangan lokal.", "error");
+                return;
+            }
+
+            try {
+                const [booksRes, membersRes, visitorsRes] = await Promise.all([
+                    supabaseClient.from("books").select("*").order("created_at", { ascending: false }),
+                    supabaseClient.from("students").select("*").order("code", { ascending: true }),
+                    supabaseClient.from("visitors").select("*").order("visited_at", { ascending: false }).limit(250)
+                ]);
+
+                if (booksRes.error) throw booksRes.error;
+                if (membersRes.error) throw membersRes.error;
+                if (visitorsRes.error) throw visitorsRes.error;
+
+                books = booksRes.data || [];
+                members = membersRes.data || [];
+                visitors = visitorsRes.data || [];
+                saveLocalCache();
+
+                setDbBadge("connected", "Supabase Terhubung");
+                renderAll();
+                if (showFeedback) showToast("Data tersinkronisasi dengan Supabase.");
+            } catch (err) {
+                console.warn("Fallback ke penyimpanan lokal karena error Supabase:", err);
+                loadLocalCache(true);
+                setDbBadge("fallback", "Mode Cadangan Lokal");
+                renderAll();
+                if (showFeedback) {
+                    showToast("Tidak dapat terhubung ke tabel Supabase. Data dimuat dari cadangan lokal.", "error");
+                }
+            }
+        }
+
+        async function seedSampleData() {
+            if (isBusy) return;
+            isBusy = true;
+
+            try {
+                if (!isLocalFallback && supabaseClient) {
+                    if (books.length === 0) {
+                        const payloadBooks = SAMPLE_BOOKS.map(({ id, ...rest }) => rest);
+                        const { error } = await supabaseClient.from("books").insert(payloadBooks);
+                        if (error) throw error;
+                    }
+                    if (members.length === 0) {
+                        const payloadMembers = SAMPLE_MEMBERS.map(({ id, ...rest }) => rest);
+                        const { error } = await supabaseClient.from("students").upsert(payloadMembers, { onConflict: "code", ignoreDuplicates: true });
+                        if (error) throw error;
+                    }
+                    if (visitors.length === 0) {
+                        const today = getTodayStr();
+                        const { error } = await supabaseClient.from("visitors").insert([
+                            { visitor_name: "Ahmad Fauzan (SNT-001)", purpose: "Membaca Kitab", visit_date: today, visit_time: "08:10" },
+                            { visitor_name: "Muhammad Rizqi (SNT-002)", purpose: "Diskusi", visit_date: today, visit_time: "09:00" }
+                        ]);
+                        if (error) throw error;
+                    }
+                    await refreshAllFromSupabase(false);
+                } else {
+                    books = JSON.parse(JSON.stringify(SAMPLE_BOOKS));
+                    members = JSON.parse(JSON.stringify(SAMPLE_MEMBERS));
+                    visitors = buildSampleVisitors();
+                    saveLocalCache();
+                    renderAll();
+                }
+
+                showToast("Data contoh berhasil ditambahkan.");
+            } catch (err) {
+                console.error("Gagal mengisi data contoh:", err);
+                showToast("Gagal mengisi data contoh. Periksa koneksi atau skrip SQL.", "error");
+            } finally {
+                isBusy = false;
+            }
+        }
+
+        function confirmResetAllData() {
+            openConfirmModal(
+                "Reset Semua Data",
+                "Semua data kunjungan, buku, dan santri yang tampil akan dikosongkan/dihapus. Lanjutkan?",
+                async () => {
+                    if (isBusy) return;
+                    isBusy = true;
+                    try {
+                        if (!isLocalFallback && supabaseClient) {
+                            await Promise.all([
+                                supabaseClient.from("visitors").delete().not("id", "is", null),
+                                supabaseClient.from("books").delete().not("id", "is", null),
+                                supabaseClient.from("students").delete().not("id", "is", null)
+                            ]);
+                        }
+                        books = [];
+                        members = [];
+                        visitors = [];
+                        saveLocalCache();
+                        renderAll();
+                        showToast("Seluruh data telah direset.");
+                    } catch (err) {
+                        console.error("Reset error:", err);
+                        showToast("Gagal mereset data di Supabase.", "error");
+                    } finally {
+                        isBusy = false;
+                    }
+                }
+            );
+        }
+
+        // --- 7. RENDER BERANDA ---
+        function renderBeranda() {
+            const today = getTodayStr();
+            const currentMonth = today.slice(0, 7);
+
+            const todayList = visitors.filter(v => String(v.visit_date || "").slice(0, 10) === today);
+            const monthList = visitors.filter(v => String(v.visit_date || "").slice(0, 7) === currentMonth);
+            const totalCopies = books.reduce((sum, b) => sum + (Number(b.stock) || 0), 0);
+            const activeMembers = members.filter(m => m.status === "Aktif").length;
+
+            document.getElementById("stat-today-visitors").textContent = todayList.length;
+            document.getElementById("stat-month-visitors").textContent = monthList.length;
+            document.getElementById("stat-month-label").textContent = new Date().toLocaleDateString("id-ID", {
+                month: "long",
+                year: "numeric"
+            });
+            document.getElementById("stat-total-books").textContent = books.length;
+            document.getElementById("stat-book-titles").textContent = `${totalCopies} eksemplar tercatat`;
+            document.getElementById("stat-total-members").textContent = members.length;
+            document.getElementById("stat-active-members").textContent = `${activeMembers} santri aktif`;
+
+            // Distribusi keperluan kunjungan
+            const purposes = ["Membaca Kitab", "Belajar Mandiri", "Diskusi", "Mengerjakan Tugas"];
+            const breakdownEl = document.getElementById("purpose-breakdown");
+            const denom = Math.max(visitors.length, 1);
+
+            breakdownEl.innerHTML = purposes.map(purpose => {
+                const count = visitors.filter(v => String(v.purpose || "").toLowerCase() === purpose.toLowerCase()).length;
+                const pct = visitors.length > 0 ? Math.round((count / denom) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-700">${escapeHtml(purpose)}</span>
+                            <span class="text-slate-500 font-mono">${count} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Hitung jam paling ramai
+            const hourCounts = {};
+            visitors.forEach(v => {
+                const t = String(v.visit_time || "");
+                const hr = t.includes(":") ? `${t.split(":")[0].padStart(2, "0")}:00` : null;
+                if (hr) hourCounts[hr] = (hourCounts[hr] || 0) + 1;
+            });
+
+            let peakHour = "-";
+            let maxHourCount = 0;
+            Object.entries(hourCounts).forEach(([hr, cnt]) => {
+                if (cnt > maxHourCount) {
+                    maxHourCount = cnt;
+                    peakHour = `${hr} WIB (${cnt})`;
+                }
+            });
+            document.getElementById("peak-hour-display").textContent = peakHour;
+
+            const lastVisitEl = document.getElementById("last-visit-time");
+            if (visitors.length > 0) {
+                const latest = visitors[0];
+                lastVisitEl.textContent = `${formatDateIndo(latest.visit_date)} • ${latest.visit_time || "-"} WIB`;
+            } else {
+                lastVisitEl.textContent = "Belum ada data";
+            }
+
+            // Tabel 5 kunjungan terbaru
+            const recentBody = document.getElementById("beranda-recent-visitors");
+            const recent = visitors.slice(0, 5);
+
+            if (recent.length === 0) {
+                recentBody.innerHTML = `<tr><td colspan="4" class="px-6 py-8 text-center text-slate-400">Belum ada pengunjung tercatat.</td></tr>`;
+                return;
+            }
+
+            recentBody.innerHTML = recent.map(v => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-slate-900">${escapeHtml(v.visitor_name)}</td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">${escapeHtml(v.purpose || "-")}</span></td>
+                    <td class="px-6 py-4 text-slate-600">${formatDateIndo(v.visit_date)}</td>
+                    <td class="px-6 py-4 text-slate-600 font-mono text-xs">${escapeHtml(v.visit_time || "-")} WIB</td>
+                </tr>
+            `).join("");
+        }
+
+        // --- 8. BUKU TAMU & CHECK-IN ---
+        function handleVisitorTypeChange() {
+            const type = document.getElementById("visitor-type").value;
+            const input = document.getElementById("visitor-name");
+            if (type === "Tamu Umum") {
+                input.removeAttribute("list");
+                input.placeholder = "Ketik nama tamu umum / instansi...";
+            } else {
+                input.setAttribute("list", "santri-datalist");
+                input.placeholder = "Pilih santri dari daftar atau ketik nama lengkap...";
+            }
+        }
+
+        function renderVisitors() {
+            const datalist = document.getElementById("santri-datalist");
+            datalist.innerHTML = members.map(m => `<option value="${escapeAttr(m.name)} (${escapeAttr(m.code)})">`).join("");
+
+            const dateFilter = document.getElementById("visitor-date-filter").value;
+            const searchQuery = (document.getElementById("visitor-search").value || "").toLowerCase().trim();
+            const tbody = document.getElementById("visitors-table-body");
+
+            const filtered = visitors.filter(v => {
+                const vDate = String(v.visit_date || "").slice(0, 10);
+                const matchDate = !dateFilter || vDate === dateFilter;
+                const matchSearch = !searchQuery ||
+                    String(v.visitor_name || "").toLowerCase().includes(searchQuery) ||
+                    String(v.purpose || "").toLowerCase().includes(searchQuery);
+                return matchDate && matchSearch;
+            });
+
+            document.getElementById("visitor-log-count").textContent = `Menampilkan ${filtered.length} dari ${visitors.length} data kunjungan`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-slate-400">Tidak ada data kunjungan yang sesuai.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(v => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-slate-900">${escapeHtml(v.visitor_name)}</td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">${escapeHtml(v.purpose || "-")}</span></td>
+                    <td class="px-6 py-4 text-slate-600">${formatDateIndo(v.visit_date)}</td>
+                    <td class="px-6 py-4 text-slate-600 font-mono text-xs">${escapeHtml(v.visit_time || "-")} WIB</td>
+                    <td class="px-6 py-4 text-right">
+                        <button type="button" onclick="confirmDeleteVisitor('${escapeAttr(v.id)}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Log">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+            lucide.createIcons();
+        }
+
+        function resetVisitorFilters() {
+            document.getElementById("visitor-date-filter").value = "";
+            document.getElementById("visitor-search").value = "";
+            renderVisitors();
+        }
+
+        async function insertVisitorRecord(visitorName, purpose) {
+            const payload = {
+                visitor_name: visitorName,
+                purpose,
+                visit_date: getTodayStr(),
+                visit_time: getCurrentTimeStr()
+            };
+
+            if (!isLocalFallback && supabaseClient) {
+                const { data, error } = await supabaseClient
+                    .from("visitors")
+                    .insert([payload])
+                    .select()
+                    .single();
+                if (error) throw error;
+                if (data && !visitors.some(item => String(item.id) === String(data.id))) {
+                    visitors.unshift(data);
+                }
+                saveLocalCache();
+                return data;
+            } else {
+                const localRecord = {
+                    id: `v-local-${Date.now()}`,
+                    ...payload,
+                    visited_at: new Date().toISOString()
+                };
+                visitors.unshift(localRecord);
+                saveLocalCache();
+                return localRecord;
+            }
+        }
+
+        async function handleCheckIn(e) {
+            e.preventDefault();
+            if (isBusy) return;
+
+            const type = document.getElementById("visitor-type").value;
+            const nameInput = document.getElementById("visitor-name");
+            const purposeSelect = document.getElementById("visitor-purpose");
+
+            let rawName = nameInput.value.trim();
+            if (!rawName) return;
+
+            if (type === "Tamu Umum" && !rawName.toLowerCase().includes("(tamu")) {
+                rawName = `${rawName} (Tamu Umum)`;
+            }
+
+            isBusy = true;
+            const btn = document.getElementById("checkin-submit-btn");
+            btn.disabled = true;
+
+            try {
+                await insertVisitorRecord(rawName, purposeSelect.value);
+                nameInput.value = "";
+                renderAll();
+                showToast(`Check-in berhasil: ${rawName}`);
+            } catch (err) {
+                console.error("Gagal check-in:", err);
+                showToast("Gagal mencatat kehadiran ke Supabase.", "error");
+            } finally {
+                isBusy = false;
+                btn.disabled = false;
+            }
+        }
+
+        async function handleQuickCounter() {
+            if (isBusy) return;
+            isBusy = true;
+            const btn = document.getElementById("quick-counter-btn");
+            btn.disabled = true;
+
+            try {
+                await insertVisitorRecord("Pengunjung Umum", "Membaca Kitab");
+                renderAll();
+                showToast("+1 Pengunjung Umum berhasil dicatat.");
+            } catch (err) {
+                console.error("Gagal counter cepat:", err);
+                showToast("Gagal menambah pengunjung umum.", "error");
+            } finally {
+                isBusy = false;
+                btn.disabled = false;
+            }
+        }
+
+        function confirmDeleteVisitor(id) {
+            openConfirmModal("Hapus Log Kunjungan", "Yakin ingin menghapus catatan kunjungan ini?", async () => {
+                try {
+                    if (!isLocalFallback && supabaseClient) {
+                        const { error } = await supabaseClient.from("visitors").delete().eq("id", id);
+                        if (error) throw error;
+                    }
+                    visitors = visitors.filter(v => String(v.id) !== String(id));
+                    saveLocalCache();
+                    renderAll();
+                    showToast("Catatan kunjungan dihapus.");
+                } catch (err) {
+                    console.error("Gagal hapus log:", err);
+                    showToast("Gagal menghapus catatan kunjungan.", "error");
+                }
+            });
+        }
+
+        // --- 9. KATALOG BUKU ---
+        function renderBooks() {
+            const search = (document.getElementById("book-search").value || "").toLowerCase().trim();
+            const cat = document.getElementById("book-category-filter").value;
+            const tbody = document.getElementById("books-table-body");
+
+            const filtered = books.filter(b => {
+                const matchSearch = !search ||
+                    String(b.title || "").toLowerCase().includes(search) ||
+                    String(b.author || "").toLowerCase().includes(search) ||
+                    String(b.rack || "").toLowerCase().includes(search);
+                const matchCat = !cat || b.category === cat;
+                return matchSearch && matchCat;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-slate-400">Buku atau kitab tidak ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(b => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-slate-900">${escapeHtml(b.title)}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(b.author)}</div>
+                    </td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700">${escapeHtml(b.category)}</span></td>
+                    <td class="px-6 py-4 font-mono text-xs text-slate-600">${escapeHtml(b.rack)}</td>
+                    <td class="px-6 py-4 font-semibold text-slate-700">${Number(b.stock) || 0} Eks</td>
+                    <td class="px-6 py-4 text-right space-x-1 whitespace-nowrap">
+                        <button type="button" onclick="openBookModal('${escapeAttr(b.id)}')" class="p-2 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors" title="Edit Buku"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="confirmDeleteBook('${escapeAttr(b.id)}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Buku"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+            lucide.createIcons();
+        }
+
+        function openBookModal(id = null) {
+            const modal = document.getElementById("book-modal");
+            document.getElementById("book-form").reset();
+
+            if (id) {
+                const b = books.find(item => String(item.id) === String(id));
+                if (!b) return;
+                document.getElementById("book-modal-title").textContent = "Edit Data Buku";
+                document.getElementById("book-id").value = b.id;
+                document.getElementById("book-title").value = b.title;
+                document.getElementById("book-author").value = b.author;
+                document.getElementById("book-category").value = b.category;
+                document.getElementById("book-rack").value = b.rack;
+                document.getElementById("book-stock").value = b.stock;
+            } else {
+                document.getElementById("book-modal-title").textContent = "Tambah Buku Baru";
+                document.getElementById("book-id").value = "";
+                document.getElementById("book-stock").value = 1;
+            }
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            lucide.createIcons();
+        }
+
+        function closeBookModal() {
+            const modal = document.getElementById("book-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        async function handleSaveBook(e) {
+            e.preventDefault();
+            if (isBusy) return;
+            isBusy = true;
+
+            const id = document.getElementById("book-id").value;
+            const payload = {
+                title: document.getElementById("book-title").value.trim(),
+                author: document.getElementById("book-author").value.trim(),
+                category: document.getElementById("book-category").value,
+                rack: document.getElementById("book-rack").value.trim(),
+                stock: Math.max(0, parseInt(document.getElementById("book-stock").value, 10) || 0)
+            };
+
+            try {
+                if (id) {
+                    if (!isLocalFallback && supabaseClient) {
+                        const { data, error } = await supabaseClient.from("books").update(payload).eq("id", id).select().single();
+                        if (error) throw error;
+                        const idx = books.findIndex(b => String(b.id) === String(id));
+                        if (idx !== -1 && data) books[idx] = data;
+                    } else {
+                        const idx = books.findIndex(b => String(b.id) === String(id));
+                        if (idx !== -1) books[idx] = { ...books[idx], ...payload };
+                    }
+                    showToast("Data buku diperbarui.");
+                } else {
+                    if (!isLocalFallback && supabaseClient) {
+                        const { data, error } = await supabaseClient.from("books").insert([payload]).select().single();
+                        if (error) throw error;
+                        if (data) books.unshift(data);
+                    } else {
+                        books.unshift({ id: `b-local-${Date.now()}`, ...payload });
+                    }
+                    showToast("Buku baru ditambahkan.");
+                }
+
+                saveLocalCache();
+                closeBookModal();
+                renderAll();
+            } catch (err) {
+                console.error("Gagal menyimpan buku:", err);
+                showToast("Gagal menyimpan data buku.", "error");
+            } finally {
+                isBusy = false;
+            }
+        }
+
+        function confirmDeleteBook(id) {
+            openConfirmModal("Hapus Buku", "Yakin ingin menghapus buku ini dari katalog?", async () => {
+                try {
+                    if (!isLocalFallback && supabaseClient) {
+                        const { error } = await supabaseClient.from("books").delete().eq("id", id);
+                        if (error) throw error;
+                    }
+                    books = books.filter(b => String(b.id) !== String(id));
+                    saveLocalCache();
+                    renderAll();
+                    showToast("Buku dihapus dari katalog.");
+                } catch (err) {
+                    console.error("Gagal hapus buku:", err);
+                    showToast("Gagal menghapus buku.", "error");
+                }
+            });
+        }
+
+        // --- 10. DATA SANTRI ---
+        function renderMembers() {
+            const search = (document.getElementById("member-search").value || "").toLowerCase().trim();
+            const tbody = document.getElementById("members-table-body");
+
+            const filtered = members.filter(m =>
+                !search ||
+                String(m.code || "").toLowerCase().includes(search) ||
+                String(m.name || "").toLowerCase().includes(search) ||
+                String(m.class_name || "").toLowerCase().includes(search) ||
+                String(m.dormitory || "").toLowerCase().includes(search)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-slate-400">Data santri tidak ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(m => {
+                const badge = m.status === "Aktif"
+                    ? `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">Aktif</span>`
+                    : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Nonaktif</span>`;
+                const dormText = m.dormitory && m.dormitory !== "-" ? ` • Asrama ${escapeHtml(m.dormitory)}` : "";
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4 font-mono text-xs font-semibold text-emerald-700">${escapeHtml(m.code)}</td>
+                        <td class="px-6 py-4 font-semibold text-slate-900">${escapeHtml(m.name)}</td>
+                        <td class="px-6 py-4 text-slate-600">${escapeHtml(m.class_name)}${dormText}</td>
+                        <td class="px-6 py-4">${badge}</td>
+                        <td class="px-6 py-4 text-right space-x-1 whitespace-nowrap">
+                            <button type="button" onclick="openMemberModal('${escapeAttr(m.id)}')" class="p-2 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors" title="Edit Santri"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                            <button type="button" onclick="confirmDeleteMember('${escapeAttr(m.id)}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Santri"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+            lucide.createIcons();
+        }
+
+        function openMemberModal(id = null) {
+            const modal = document.getElementById("member-modal");
+            document.getElementById("member-form").reset();
+
+            if (id) {
+                const m = members.find(item => String(item.id) === String(id));
+                if (!m) return;
+                document.getElementById("member-modal-title").textContent = "Edit Data Santri";
+                document.getElementById("member-id").value = m.id;
+                document.getElementById("member-code").value = m.code;
+                document.getElementById("member-name").value = m.name;
+                document.getElementById("member-class").value = m.class_name;
+                document.getElementById("member-dorm").value = m.dormitory || "";
+                document.getElementById("member-status").value = m.status || "Aktif";
+            } else {
+                document.getElementById("member-modal-title").textContent = "Tambah Santri Baru";
+                document.getElementById("member-id").value = "";
+                document.getElementById("member-code").value = `SNT-${String(members.length + 1).padStart(3, "0")}`;
+                document.getElementById("member-status").value = "Aktif";
+            }
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            lucide.createIcons();
+        }
+
+        function closeMemberModal() {
+            const modal = document.getElementById("member-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        async function handleSaveMember(e) {
+            e.preventDefault();
+            if (isBusy) return;
+            isBusy = true;
+
+            const id = document.getElementById("member-id").value;
+            const payload = {
+                code: document.getElementById("member-code").value.trim(),
+                name: document.getElementById("member-name").value.trim(),
+                class_name: document.getElementById("member-class").value.trim(),
+                dormitory: document.getElementById("member-dorm").value.trim() || "-",
+                status: document.getElementById("member-status").value
+            };
+
+            try {
+                if (id) {
+                    if (!isLocalFallback && supabaseClient) {
+                        const { data, error } = await supabaseClient.from("students").update(payload).eq("id", id).select().single();
+                        if (error) throw error;
+                        const idx = members.findIndex(m => String(m.id) === String(id));
+                        if (idx !== -1 && data) members[idx] = data;
+                    } else {
+                        const idx = members.findIndex(m => String(m.id) === String(id));
+                        if (idx !== -1) members[idx] = { ...members[idx], ...payload };
+                    }
+                    showToast("Data santri diperbarui.");
+                } else {
+                    if (!isLocalFallback && supabaseClient) {
+                        const { data, error } = await supabaseClient.from("students").insert([payload]).select().single();
+                        if (error) throw error;
+                        if (data) members.push(data);
+                    } else {
+                        members.push({ id: `s-local-${Date.now()}`, ...payload });
+                    }
+                    showToast("Santri baru ditambahkan.");
+                }
+
+                saveLocalCache();
+                closeMemberModal();
+                renderAll();
+            } catch (err) {
+                console.error("Gagal menyimpan santri:", err);
+                showToast("Gagal menyimpan data santri. Pastikan NIS belum digunakan.", "error");
+            } finally {
+                isBusy = false;
+            }
+        }
+
+        function confirmDeleteMember(id) {
+            openConfirmModal("Hapus Santri", "Yakin ingin menghapus data santri ini?", async () => {
+                try {
+                    if (!isLocalFallback && supabaseClient) {
+                        const { error } = await supabaseClient.from("students").delete().eq("id", id);
+                        if (error) throw error;
+                    }
+                    members = members.filter(m => String(m.id) !== String(id));
+                    saveLocalCache();
+                    renderAll();
+                    showToast("Data santri dihapus.");
+                } catch (err) {
+                    console.error("Gagal hapus santri:", err);
+                    showToast("Gagal menghapus data santri.", "error");
+                }
+            });
+        }
+
+        // --- 11. MODAL KONFIRMASI, MODAL SQL & UTILITAS ---
+        function openConfirmModal(title, message, callback) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            pendingConfirmCallback = callback;
+            const modal = document.getElementById("confirm-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            lucide.createIcons();
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById("confirm-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            pendingConfirmCallback = null;
+        }
+
+        document.getElementById("confirm-action-btn").addEventListener("click", async () => {
+            const cb = pendingConfirmCallback;
+            closeConfirmModal();
+            if (typeof cb === "function") await cb();
+        });
+
+        function openSqlModal() {
+            const modal = document.getElementById("sql-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            lucide.createIcons();
+        }
+
+        function closeSqlModal() {
+            const modal = document.getElementById("sql-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function copySqlScript() {
+            const block = document.getElementById("sql-code-block");
+            const sqlText = block ? block.textContent : "";
+            if (!sqlText) return;
+
+            const helper = document.createElement("textarea");
+            helper.value = sqlText;
+            helper.setAttribute("readonly", "");
+            helper.style.position = "fixed";
+            helper.style.opacity = "0";
+            document.body.appendChild(helper);
+            helper.select();
+            try {
+                document.execCommand("copy");
+                showToast("Skrip SQL berhasil disalin ke clipboard.");
+            } catch (e) {
+                showToast("Gagal menyalin skrip SQL.", "error");
+            }
+            document.body.removeChild(helper);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str);
+        }
+
+        // --- 12. REALTIME SUPABASE & INISIALISASI ---
+        function subscribeRealtimeVisitors() {
+            if (!supabaseClient || isLocalFallback) return;
+            try {
+                supabaseClient
+                    .channel("ppti-visitors-realtime")
+                    .on(
+                        "postgres_changes",
+                        { event: "*", schema: "public", table: "visitors" },
+                        async () => {
+                            const { data, error } = await supabaseClient
+                                .from("visitors")
+                                .select("*")
+                                .order("visited_at", { ascending: false })
+                                .limit(250);
+                            if (!error && Array.isArray(data)) {
+                                visitors = data;
+                                saveLocalCache();
+                                renderBeranda();
+                                renderVisitors();
+                            }
+                        }
+                    )
+                    .subscribe();
+            } catch (err) {
+                console.warn("Realtime tidak aktif:", err);
+            }
+        }
+
+        function renderAll() {
+            renderBeranda();
+            renderVisitors();
+            renderBooks();
+            renderMembers();
+            lucide.createIcons();
+        }
+
+        window.addEventListener("DOMContentLoaded", async () => {
+            const dateEl = document.getElementById("hero-date-display");
+            if (dateEl) {
+                dateEl.textContent = new Date().toLocaleDateString("id-ID", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                });
+            }
+
+            loadLocalCache(true);
+            renderAll();
+            await refreshAllFromSupabase(false);
+            subscribeRealtimeVisitors();
+        });
+    </script>
+</body>
+</html>
